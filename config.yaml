@@ -39,7 +39,11 @@ weight_decay: 0.0001          # L2 regularisation
 momentum: 0.9                 # sgd only
 label_smoothing: 0.0
 grad_clip: 5.0                # max gradient norm (0 = disabled); limits exploding gradients
-lr_scheduler: plateau         # plateau = halve lr when val loss has not improved for 2 epochs | none
+# ===== [B-42 START] Learning-rate schedule =====
+# plateau halves the learning rate after 3 consecutive epochs without sufficient
+# improvement in validation loss. Use none for a fixed learning rate.
+lr_scheduler: plateau
+# ===== [B-42 END] =====
 early_stop_patience: 5        # Week 4: Early stopping (stop when validation stops improving)
 amp: true                     # mixed precision on GPU (faster, less memory); ignored on CPU
 

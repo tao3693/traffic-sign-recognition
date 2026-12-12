@@ -2,55 +2,109 @@
 \label{sec:res-cnn}
 \subsubsection{Architecture and tuning}
 
-The model used in class achieved a peak validation accuracy of 97.64\%. Replacing them with deeper VGG-style convolutional blocks pushed it to 98.79\%. In this step, convolutional padding, pooling layout, and the fully connected layer's width, were all changed at the same time. We then compared two options for each of BN, Dropout and classification layer.
+% ===== [B-20 START] Week 8 baseline and deeper blocks =====
+The Week 8 CNN reached 97.64\% validation accuracy.
+The deeper CNN without BN and dropout reached 98.79\% validation accuracy.
+The two models differed in depth, padding, pooling and the width of the fully connected layer.
+Table~\ref{tab:cnn-decisions} compares 6 versions of the deeper CNN.
+% ===== [B-20 END] =====
 
+% ===== [B-21 START] Architecture comparisons =====
 \begin{table}[htbp]
     \centering
-    \caption{Validation results with random seed 42. The BN row shows first epoch accuracy. The other rows show the maximum validation accuracy reached in each run.}
+    \caption{Results of validation with CNN that are deeper. Each row corresponds with a run, and we show the best accuracy and the minimum loss.}
     \label{tab:cnn-decisions}
     \small
-    \begin{tabular}{@{}p{0.18\linewidth}p{0.54\linewidth}p{0.18\linewidth}@{}}
+    \begin{tabular}{@{}llccrr@{}}
         \toprule
-        {\raggedright What we compared\par} & {\raggedright What we saw\par} & {\raggedright How we made the final choice\par} \\
+        Head & Activation & BN & Dropout & Peak accuracy & Min.\ loss \\
         \midrule
-        {\raggedright Batch normalization\par} & {\raggedright BN disabled gets 72.95\% accuracy in the first epoch while BN enabled gets 95.42\% .\par} & {\raggedright Turn on BN.\par} \\
-        {\raggedright Dropout rate\par} & {\raggedright Increasing the rate from 0 to 0.3, the accuracy increased from 99.02\% to 99.11\%, and the minimum validation loss decreased from 0.0334 to 0.0306.\par} & {\raggedright Use 0.3.\par} \\
-        {\raggedright Classification layer\par} & {\raggedright Flatten has 1,478,411 parameters and accuracy is 99.11\%. GAP with 331,531 parameters achieves 98.94\%.\par} & {\raggedright We chose Flatten for its 0.17 percentage point gain in validation accuracy, despite the larger model.\par} \\
-        {\raggedright How the weights are updated\par} & {\raggedright All three were trained with an initial learning rate of 0.01 and SGD got 85.91\%, SGD with 0.9 momentum got 98.29\% and Adam got 98.05\%. By changing the initial learning rate to 0.001, Adam achieved 98.94\% and RMSProp achieved 98.53\%.\par} & {\raggedright Adam with a learning rate of 0.001.\par} \\
+        Flatten & ReLU       & Off & Off & 98.79\% & 0.0566 \\
+        Flatten & ReLU       & On  & Off & 99.02\% & 0.0334 \\
+        Flatten & ReLU       & On  & On  & 99.11\% & 0.0306 \\
+        GAP     & ReLU       & On  & Off & 98.79\% & 0.0385 \\
+        GAP     & ReLU       & On  & On  & 98.94\% & 0.0490 \\
+        GAP     & Leaky ReLU & On  & On  & 99.05\% & 0.0396 \\
         \bottomrule
     \end{tabular}
 \end{table}
+% ===== [B-21 END] =====
 
-We input the same 10 batches of images to both groups of models at the beginning of training, before any weights were updated, to observe how BN affects gradients. The magnitude of the adjustment signal a layer receives is measured by the gradient norm. We first compute the average gradient norm of the first convolutional layer and the average of the final output layer and then divide the first average by the second. When BN was turned off, the ratio was 0.067. With BN on the ratio was 0.88 and the first and last layers had gradients that were closer in size.
+% ===== [B-22 START] Gradients with and without batch normalization =====
+We recorded gradients on the same ten batches as before training with dropout off.
+Then we calculated the mean first convolution vs fully connected output layer gradient ratio.
+Without BN, the ratio was 0.067 and with BN, it was 0.88. In the first and last layers, gradients became more similar in size with BN.
+Validation accuracy was 72.95\% without BN and 95.42\% with BN after one epoch.
+% ===== [B-22 END] =====
 
-The effect of Dropout also depends on the classification layer. Adding dropout to GAP improved accuracy from 98.79\% to 98.94\%, but the lowest validation loss also increased from 0.0385 to 0.0490. As shown in Table~\ref{tab:cnn-decisions}, the Flatten version we chose performed better on both measures.
+% ===== [B-23 START] Dropout and choice of classifier =====
+With Flatten, dropout improved validation accuracy by 0.09 percentage points. Minimum loss was lower, too.
+Dropout increased the peak accuracy and minimum loss with GAP and ReLU.
+These measures can increase in combination, because some confident errors can raise cross-entropy even if the CNN correctly predicts more signs.
+
+Leaky ReLU with GAP had 99.05\% validation accuracy, better than ReLU's 98.94\%.
+ReLU with BN and dropout (Flatten) reached 99.11\% for first place after 19 initial runs; we selected it to use for fine-tuning.
+It had 1,478,411 parameters, as compared to 331,531 for GAP.
+% ===== [B-23 END] =====
+
+% ===== [B-24 START] Optimizer and other tuning runs =====
+We also tested with different training settings for GAP model.
+With 0.01 learning rate and adding 0.9 momentum to SGD, peak accuracy improved from 85.91\% to 98.29\%. At that same rate, Adam reached 98.05\%.
+Adam reached 98.94\% (at 0.001), and RMSProp achieved 98.53\%. For the first stage, we used 0.001 for Adam.
+We switched to a batch size of 64 since 32 and 128 resulted in a lower peak accuracy. A weight decay of 0.001 achieved peak accuracy of 98.95\%, while 0.0001 gave 98.94\%.
+% ===== [B-24 END] =====
 
 \subsubsection{Fine-tuning and loss}
 
-In the first stage, the first epoch that the validation accuracy of this group reaches the highest value of 99.11\% is epoch 13. We saved the weights at that time. In the second stage, training continued from these weights with the learning rate reduced to 0.0001 from the start. This is how we fine-tuned the model in this turn.
+% ===== [B-25 START] Checkpoint selection and validation loss =====
+Validation accuracy first came to 99.11\% at epoch~13.
+At epoch~14, the validation loss was at its minimum (0.0306), but the accuracy was still 99.11\%.
+We saved the weights from epoch~13, lowered the learning rate to 0.0001, and fine-tuned the weights with smaller updates.
 
-The validation accuracy was 99.16\%, the highest in the 2nd epoch of fine-tuning. We used the weights of this epoch for the final tests . Training loss kept falling as training progressed, but validation loss was already higher than at epoch 2.
+We selected epoch~2 of fine-tuning as the test epoch, as this was also the epoch where validation accuracy peaked (99.16\%).
+The validation loss decreased to 0.0205, which is roughly 33\% less than the first stage minimum.
+Training loss continued to decrease across the last three epochs, yet validation loss also did not fall below its epoch~2 value (Figure~\ref{fig:cnn-two-stage-loss}).
+This difference shows that the CNN started to overfit.
+% ===== [B-25 END] =====
 
-The weights were saved at epoch 13 of the first stage with validation loss 0.0338. The lowest value in this stage, 0.0306 was reached by epoch 14. The minimum after fine-tuning was 0.0205. The minimum values in the two stages were compared, loss was reduced by about 33\% (Figure~\ref{fig:cnn-two-stage-loss}).
+% ===== [B-26 START] Two-stage repeats with seeds 1 and 2 =====
+In another test, we again repeated both stages on seeds 1 and 2.
+The maximum validation accuracies rose from 98.83\% and 99.68\% (for seed 1 and seed 2, respectively) to 98.99\% and 99.73\% (for seed 1 and seed 2, respectively).
+Fine-tuning also lowered the lowest validation loss over repeats.
+For each seed, we took different splits of training and validation tracks. Each run used the same split for both stages.
+% ===== [B-26 END] =====
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth]{figure/cnn/cnn_two_stage_loss.pdf}
-    \caption{Training and validation loss for the two stages, lower is better. The vertical axis is plotted on a logarithmic scale. Both plots count epochs starting from 1. The right plot shows fine-tuning from the epoch 13 weights in the left plot.}
+    % ===== [B-27 START] Two-stage loss caption =====
+    \caption{Logarithmic plot of training and validation loss for seed~42. Weights saved after 13 epochs (left) are picked up at a new epoch count (right).}
+    % ===== [B-27 END] =====
     \label{fig:cnn-two-stage-loss}
 \end{figure}
 
 \subsubsection{Test results and errors}
 
-German test set includes 12,630 images. The model classified 99.33\% correctly, using only the highest scoring class. The correct answer is among the top three classes for 99.88\% of the test images. We also calculated the F1 score of each of the 43 classes and averaged the scores to obtain 0.9912. This metric considers both how often the model is right when it predicts a class and how many of the images in that class it finds.
+% ===== [B-28 START] GTSRB test accuracy and main error =====
+The fine-tuned CNN correctly classified 99.33\% of the 12,630 GTSRB test images.
+The most common mistake was to read a 60~km/h as 80~km/h. This occurred 13 times.
+% ===== [B-28 END] =====
 
-The most common mistake is reading a 60km/h speed limit as an 80km/h speed limit, and this occurred in 13 images. The speed limit in both images of Figure~\ref{fig:cnn-speed-errors} is 60. The first digit is visible in the left image, \texttt{00086.ppm}. The model correctly classified it. The image on the right, \texttt{12396.ppm}, has a white spot above the digits. It interpreted it as an 80 speed limit, which was the wrong answer at a confidence level of 98.66\%.
+% ===== [B-29 START] Reading the speed-limit examples =====
+Fig~\ref{fig:cnn-speed-errors} shows two 60~km/h signs.
+On the left, the number 6 is obvious, and the CNN predicts 60~km/h correctly.
+On the right, bright spots obscure the top of the digits. CNN gives 80~km/h a score of 98.7\%, which is a wrong classification.
+% ===== [B-29 END] =====
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth]{figure/cnn/cnn_speed_errors.pdf}
-    \caption{Both images display a speed limit of 60 km/h, but the model correctly identified one and incorrectly identified the other (80 km/h). The image is the cropped region actually inputted into the CNN.}
+    % ===== [B-30 START] Speed-limit example caption =====
+    \caption{CNN understanding of GTSRB images (cropped). The number next to each image is the score of the class of this image as predicted by the model.}
+    % ===== [B-30 END] =====
     \label{fig:cnn-speed-errors}
 \end{figure}
 
-Belgian signs were also tested on same weights. The test covered 20 categories that exist in both Germany and Belgium, in total 952 images. The model correctly classified 839 images for an 88.13\% accuracy. The model correctly classified 44 out of 45 stop signs. Only 1 of 12 bicycle crossing signs was classified correctly.
+% ===== [B-31 START] BelgiumTSC results covered in the joint evaluation =====
+% The joint evaluation gives the cross-dataset results for both models.
+% ===== [B-31 END] =====
