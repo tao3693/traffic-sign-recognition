@@ -20,7 +20,7 @@ Final results (official GTSRB test set, 12,630 images):
 
 2. REQUIREMENTS
 ---------------
-  * Python 3.9 or newer
+  * Python 3.11
   * Packages:  pip install -r requirements.txt
   * A GPU is optional (training on CPU works but is slower)
   * GPU: the program uses an NVIDIA GPU automatically if PyTorch was
@@ -31,7 +31,7 @@ Final results (official GTSRB test set, 12,630 images):
 --------------
   Step 1  Install packages
             pip install -r requirements.txt
-          Python 3.11 is recommended. Requirements include pytest and torch>=2.3.
+          Use Python 3.11. Requirements include pytest and torch>=2.3.
           CPU builds work but training is slower. For an NVIDIA GPU, install
           torch and torchvision together using the Windows/CUDA command from
           https://pytorch.org/get-started/locally/ before the command above.
@@ -42,16 +42,12 @@ Final results (official GTSRB test set, 12,630 images):
           Download our final weights and put them in the weights/ folder:
             weights/best_cnn.pt        (final CNN)
             weights/best_myresnet.pt   (final ResNet-32)
-          ResNet weights folder (provided by the team):
+          ResNet-32 weights folder:
           https://drive.google.com/drive/folders/13irnSQBUMSWfQjrP7tLpnBf7F7d4qieD?usp=sharing
           Direct ResNet file:
           https://drive.google.com/file/d/1iwGMVmm6SIyMcMfSeO8r1gePIqLlah_I/view
-          README_WEIGHTS.txt in that folder identifies best_myresnet.pt as the
-          final Stage 4c run. The checkpoint has not been re-evaluated here.
-          CNN weights link: still required from the CNN training owner.
-          The supplied folder contains ResNet checkpoints, not best_cnn.pt.
-          Confirm that the marker can download both files before submission;
-          connected-account access does not establish anonymous access.
+          CNN weights (best_cnn.pt):
+          https://xmueducn-my.sharepoint.com/:u:/g/personal/dsc2409033_xmu_edu_my/IQA6cjFP62KnQZ3aURbn-bXXAWGH83EYRiDdnyDhLTXW2s4?e=kb58vR
           Or train new models yourself (a GPU is recommended). The default
           config trains a GAP CNN or ResNet-14, not the final architectures.
           To follow the recorded final CNN's two-stage recipe, run this single
@@ -63,19 +59,22 @@ Final results (official GTSRB test set, 12,630 images):
           These commands use seed 42 and deterministic=false, as recorded.
           They reproduce the training recipe, not identical scores or weights.
           Each run prints its own checkpoint path; use that path to evaluate.
-          Do not assume best_myresnet.pt is ResNet-32: it can be a better-scoring
-          plain/depth variant from an earlier run. Use the named run checkpoint.
+          To evaluate a newly trained model, use the checkpoint path printed
+          by that run rather than the downloaded final weights.
           A new run only replaces weights/best_<model>.pt when it is better
           on the same validation split.
   Step 4  Use the program
             python main.py                         (opens the GUI)
+            python main.py --web                   (opens the browser demo)
             python main.py --image my_sign.png     (prediction in terminal)
             python main.py --image my_sign.png --gradcam
             python main.py --image my_sign.png --model myresnet
           NOTE: the models are trained on images cropped around the sign, so
           use images that are cropped tightly around the sign.
   Step 5  Evaluate on the official test set
+            python main.py --evaluate              (uses weights/best_cnn.pt)
             python main.py --evaluate --weights weights/best_cnn.pt
+            python main.py --evaluate --weights weights/best_myresnet.pt
           For data/results stored elsewhere, pass --config local.yaml; only
           data_dir and results_dir are overridden during evaluation. Model
           architecture, image size and normalization still come from the weights.
@@ -129,8 +128,6 @@ The final models were also tested on Belgian traffic signs
   python -m src.belgium_eval --weights weights/best_myresnet.pt
 The Belgian archive is downloaded automatically when needed.
 Official release: https://btsd.ethz.ch/shareddata/
-Earlier model evaluations also exist in the repository history; this table
-reports the named final runs rather than claiming single-use test access.
 
 8. DATA PREPROCESSING NOTES
 ---------------------------
@@ -139,5 +136,4 @@ Their original derivation was not recorded. Measured training-split ROI statisti
 differ; changing the constants would require retraining, so they are kept here.
 C23 (goods vehicles prohibited) is an approximate mapping to GTSRB class 16:
 the Belgian sign does not specify the German 3.5t threshold. The mapped test
-set includes its 3 images; disclose this qualification in the Data set section.
-See report/role_a/review_notes.txt and class_mapping.csv for details.
+set includes its 3 images. The label correspondences are in class_mapping.csv.

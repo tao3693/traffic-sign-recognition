@@ -35,8 +35,11 @@ Models were selected on the validation split only. The official GTSRB test set (
 
 | Model | Experiment | Params | Test acc. | Top-3 acc. | Macro-F1 | BelgiumTSC acc. | ms / image |
 |---|---|---|---|---|---|---|---|
-| CNN (fine-tuned) | `cnn_img48_adam_lr0.0001_bs64_flatten_ft_B_finetune_1209-0158` | 1,478,411 | 99.33% | 99.88% | 0.9912 | 88.13% | 0.076 |
-| ResNet-32 | `myresnet_img48_adam_lr0.001_bs64_w32-64-128_b5-5-5_res32_1207-1110` | 1,864,779 | 99.11% | 99.78% | 0.9872 | 92.44% | 0.797 |
+| CNN (fine-tuned) | `cnn_img48_adam_lr0.0001_bs64_flatten_ft_B_finetune_1209-0158` | 1,478,411 | 99.33% | 99.88% | 0.9912 | 88.13% | 0.035–0.036 |
+| ResNet-32 | `myresnet_img48_adam_lr0.001_bs64_w32-64-128_b5-5-5_res32_1207-1110` | 1,864,779 | 99.11% | 99.78% | 0.9872 | 92.44% | 0.188 |
+
+Inference times use three measurements on the same machine and batch size, recorded in
+`results/seed_reruns/timing/timing_run1.txt` through `timing_run3.txt`.
 
 Full reports: `results/<experiment>_test_report.txt`, `results/<experiment>_belgium_report.txt`; all CNN tuning runs: `results/cnn_tuning_summary.csv`.
 
@@ -47,8 +50,7 @@ including [best_myresnet.pt](https://drive.google.com/file/d/1iwGMVmm6SIyMcMfSeO
 The folder's README_WEIGHTS.txt identifies this file as the recorded final
 ResNet-32 run shown above (Stage 4c). File presence and the owner's description
 have been checked; the checkpoint itself has not been re-evaluated here.
-**CNN weights:** a download link for the named final CNN is still required;
-the provided folder contains ResNet checkpoints, not best_cnn.pt.
+**CNN weights:** download and placement instructions are in Step 3 of `README.txt`.
 Confirm that the marker can download both models before submission. The connected
 account can read the ResNet folder; anonymous access has not been established.
 
@@ -56,7 +58,7 @@ account can read the ResNet folder; anonymous access has not been established.
 
 ## Quick start
 
-Requirements: Python 3.9+, a GPU is optional (training on CPU works but is slower).
+Requirements: Python 3.11, a GPU is optional (training on CPU works but is slower).
 
 ```bash
 pip install -r requirements.txt
