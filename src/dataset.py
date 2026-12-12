@@ -59,6 +59,11 @@ def _row_to_sample(row: dict, img_dir: str, track: int = -1) -> Sample:
 def load_train_samples(data_dir: str) -> List[Sample]:
     """Read every GT-xxxxx.csv under Final_Training/Images/<class>/."""
     root = os.path.join(data_dir, "Final_Training", "Images")
+    if not os.path.isdir(root):
+        raise FileNotFoundError(
+            f"GTSRB training data not found: {root}. "
+            "Run python main.py --download or set data_dir in your config to the GTSRB folder."
+        )
     samples = []
     for class_dir in sorted(os.listdir(root)):
         folder = os.path.join(root, class_dir)
@@ -73,6 +78,11 @@ def load_train_samples(data_dir: str) -> List[Sample]:
 def load_test_samples(data_dir: str) -> List[Sample]:
     """Test images + labels from GT-final_test.csv (from GTSRB_Final_Test_GT.zip)."""
     img_dir = os.path.join(data_dir, "Final_Test", "Images")
+    if not os.path.isdir(img_dir) or not os.path.isfile(os.path.join(data_dir, "GT-final_test.csv")):
+        raise FileNotFoundError(
+            f"GTSRB test images or labels not found under {data_dir}. "
+            "Run python main.py --download or set data_dir in your config to the GTSRB folder."
+        )
     rows = _read_csv(os.path.join(data_dir, "GT-final_test.csv"))
     return [_row_to_sample(r, img_dir) for r in rows]
 
