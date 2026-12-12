@@ -1,0 +1,65 @@
+% AI-assisted review draft. Student revision and course-policy review required.
+\subsection{Separation of train and validation tracks}
+GTSRB contains consecutive views of the same physical traffic sign. Randomly splitting individual images can therefore put closely related views in both training and validation. The loader groups images by (class label, track ID), because a track ID alone is not globally unique. The loader initializes one local random generator with seed 42, then processes classes in sorted order and shuffles the sorted track IDs within each class. Approximately 20\% of tracks are assigned to validation, with at least one track in each partition. All images from a track remain in the same partition. The audit found 1,307 class-track groups and no overlap between training and validation group keys. The split ratio applies to tracks and is rounded per class, so the resulting image counts are not exactly 80/20. The official test set is loaded separately.
+
+\subsection{Image preprocessing}
+GTSRBDataset opens each image as RGB. When crop\_roi is enabled, it first crops the image using the ROI coordinates in its annotation CSV. The transform then resizes the image to \(48\times48\) pixels. ToTensor converts it to a channel-first float32 tensor and scales pixel values to [0,1]. Normalize standardizes each RGB channel using its configured mean and standard deviation \citep{a_pytorch,a_torchvision}. Class labels are integers from 0 to 42. The implementation passes the ROI coordinates directly to PIL, whose right and bottom crop bounds are exclusive. Tests check this implemented behavior; the archive coordinate-endpoint convention has not been independently confirmed. Existing checkpoints must use the same cropping and normalization settings. User-provided demo images have no annotation ROIs and should be tightly cropped around the sign.
+
+\[
+z_c=\frac{x_c-\mu_c}{\sigma_c},\qquad c\in\{R,G,B\}
+\]
+\[
+X\in\mathbb{R}^{N\times 3\times 48\times 48}
+\]
+\subsection{Normalization and checkpoint compatibility}
+\begin{table}[H]\centering\small
+\caption{Legacy constants and separately measured train-only ROI statistics.}
+\label{tab:normalization}
+\begin{tabular}{p{0.36\linewidth}lll}\toprule
+Statistic & Red & Green & Blue\\\midrule
+Configured mean & 0.340300 & 0.312100 & 0.321400\\
+Configured std & 0.272400 & 0.260800 & 0.266900\\
+Measured mean & 0.395405 & 0.350440 & 0.364467\\
+Measured std & 0.302485 & 0.291188 & 0.297600\\
+\bottomrule\end{tabular}\end{table}
+The derivation of the legacy normalization constants was not recorded. The measured values in Table~\ref{tab:normalization} use only the seed-42 training partition after ROI cropping, at original resolution and before resizing or augmentation. The calculation is weighted by pixel count; no validation, test or Belgian pixels contribute. These measured values and the configured legacy constants are different estimates. Existing checkpoints retain their recorded normalization settings. Adopting new constants would require a documented new training run.
+
+\subsection{Training augmentation and balanced sampling}
+Some random changes to the pictures are used during training of our system. We move them around and rotate them a little, make them bigger or smaller and play with the colors. But only during training - during test we leave the pictures alone. Horizontal flipping is excluded because it can change the meaning of directional signs. Since we wish our system to learn from pictures meaningful to us, we are careful in our modification of the pictures. Each training example receives a weight equal to the inverse of the number of training images in its class, as shown in the equation below. Examples from less frequent classes therefore receive larger sampling weights. We employ a technique known as WeightedRandomSampler \citep{a_pytorch} which samples with replacement and attempts to assure an average balance of the classes, but the same image may be sampled multiple times. The same validation and test sets are employed. Seeds are also used to control the random sampling and worker processes. I want to add one note: we are not guaranteed to be able to reproduce the results exactly as our GPU runs were taken with the deterministic setting disabled.
+
+\begin{table}[H]\centering\small
+\caption{Shared data-pipeline settings.}
+\label{tab:pipeline-settings}
+\begin{tabular}{p{0.44\linewidth}p{0.46\linewidth}}\toprule
+Setting & Value\\\midrule
+Input / batch size & \(48\times48\) RGB / 64 images\\
+Split seed / validation ratio & 42 / 0.2 of tracks per class\\
+ROI crop & Enabled\\
+Rotation / translation / scale & 10 degrees / 0.1 / [0.9,1.1]\\
+Jitter: brightness / contrast / saturation & 0.3 / 0.3 / 0.2\\
+Balanced training sampler & Inverse frequency; replacement=True\\
+Validation / test ordering & Sequential; no balanced resampling\\
+DataLoader workers & 2 (0 in CPU fixture tests)\\
+\bottomrule\end{tabular}\end{table}
+\[
+w_i=\frac{1}{n_{y_i}},\qquad i=1,\ldots,N_{\mathrm{train}}
+\]
+\subsection{Shared interface and external evaluation}
+Here's how the data loaders work: \texttt{build\_dataloaders(cfg, with\_test=True)} gives you three loaders - training, validation, and official test loaders. These are used in two different implementations. If there's no test loader available, it will be \texttt{None}. The Belgium loader is doing the following: it will remove duplicate CSV filename entries, it will use the class mapping discussed above, and in its default strict mode it raises an error if a mapped class annotation file or a listed image is missing. Classes outside the mapping are excluded. It builds the evaluation transform from the selected checkpoint configuration, including image size and normalization, rather than fitting preprocessing statistics to Belgian images. All 43 output classes are kept by the external evaluator. If a prediction isn't in the shared subset, it's still considered an error. In the evaluation mode, the model computes some statistics: The cross entropy loss, the overall accuracy, and the correct and total prediction counts for each observed class, without computing any gradients. Model selection uses validation data. Earlier test evaluations exist in the project history, so this report does not claim that the test set was accessed only once.
+
+\subsection{Verification scope}
+The previously recorded CPU test run passed all 61 tests. These tests cover grouped splitting, ROI cropping, normalization, sampling, data loaders, label mapping and missing-file handling. Additionally, we have manually verified the official numbers and batch sizes. However, the tests only ensure that data is ready to be consumed and not if the trained models work.
+
+\begin{python}
+from src.dataset import build_dataloaders
+train_loader, val_loader, test_loader = build_dataloaders(cfg, with_test=True)
+images, labels = next(iter(train_loader))
+assert images.shape[1:] == (3, cfg["img_size"], cfg["img_size"])
+\end{python}
+\clearpage
+\subsection{Data to evaluation workflow}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{figures/workflow_a_report.png}
+\caption{Data-to-evaluation workflow. Training and validation remain separate, and both test sources use the frozen checkpoint input protocol. The figure is a workflow summary, not evidence of single-use test access.}
+\label{fig:workflow}
+\end{figure}
