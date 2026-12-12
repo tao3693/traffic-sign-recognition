@@ -48,8 +48,15 @@ Final results (official GTSRB test set, 12,630 images):
           https://drive.google.com/file/d/1iwGMVmm6SIyMcMfSeO8r1gePIqLlah_I/view
           README_WEIGHTS.txt in that folder identifies best_myresnet.pt as the
           final Stage 4c run. The checkpoint has not been re-evaluated here.
-          CNN weights link: still required from the CNN training owner.
-          The supplied folder contains ResNet checkpoints, not best_cnn.pt.
+          CNN weights (best_cnn.pt):
+          https://xmueducn-my.sharepoint.com/:u:/g/personal/dsc2409033_xmu_edu_my/IQA6cjFP62KnQZ3aURbn-bXXAWGH83EYRiDdnyDhLTXW2s4?e=kb58vR
+          Save as weights/best_cnn.pt. Verified stored experiment:
+          cnn_img48_adam_lr0.0001_bs64_flatten_ft_B_finetune_1209-0158
+          Size: 5,935,537 bytes. SHA-256:
+          2a5db6843dda55b679640d0b8eb4ab948e9983ebbad1116cab657a7edce749e4
+          State dictionary loads fully and produces 43 finite output scores.
+          CPU evaluation reproduced 12,545/12,630 correct on GTSRB (99.33%)
+          and 839/952 on BelgiumTSC (88.13%).
           Confirm that the marker can download both files before submission;
           connected-account access does not establish anonymous access.
           Or train new models yourself (a GPU is recommended). The default

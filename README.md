@@ -47,8 +47,15 @@ including [best_myresnet.pt](https://drive.google.com/file/d/1iwGMVmm6SIyMcMfSeO
 The folder's README_WEIGHTS.txt identifies this file as the recorded final
 ResNet-32 run shown above (Stage 4c). File presence and the owner's description
 have been checked; the checkpoint itself has not been re-evaluated here.
-**CNN weights:** a download link for the named final CNN is still required;
-the provided folder contains ResNet checkpoints, not best_cnn.pt.
+**CNN weights:** [download best_cnn.pt from SharePoint](https://xmueducn-my.sharepoint.com/:u:/g/personal/dsc2409033_xmu_edu_my/IQA6cjFP62KnQZ3aURbn-bXXAWGH83EYRiDdnyDhLTXW2s4?e=kb58vR).
+Save the downloaded file as `weights/best_cnn.pt`. Its stored experiment is
+`cnn_img48_adam_lr0.0001_bs64_flatten_ft_B_finetune_1209-0158` (seed 42,
+Flatten head, 48 x 48 RGB, legacy GTSRB normalization), matching the final CNN above.
+The file is 5,935,537 bytes; SHA-256:
+`2a5db6843dda55b679640d0b8eb4ab948e9983ebbad1116cab657a7edce749e4`.
+Its state dictionary loads completely and produces 43 finite output scores.
+CPU evaluation reproduced the recorded accuracies: 12,545 / 12,630 correct
+on GTSRB (99.33%) and 839 / 952 on BelgiumTSC (88.13%).
 Confirm that the marker can download both models before submission. The connected
 account can read the ResNet folder; anonymous access has not been established.
 
