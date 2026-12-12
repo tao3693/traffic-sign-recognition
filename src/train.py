@@ -66,10 +66,9 @@ def build_optimizer(cfg, params):
 
 
 def build_scheduler(cfg, optimizer):
-    """Learning-rate decay: halve the learning rate when the validation loss has not improved
-    for 2 epochs (same "patience" idea as Early stopping, Week 4; Lab 5: a learning rate that
-    is too large for the current stage makes the loss oscillate). `lr_scheduler: none` keeps
-    the learning rate fixed, for the ablation experiment.
+    """With patience=2, halve the learning rate after three consecutive epochs
+    without sufficient improvement in validation loss. The new rate applies
+    to the next epoch. Set lr_scheduler to none to keep the rate fixed.
     https://pytorch.org/docs/stable/generated/torch.optim.lr_scheduler.ReduceLROnPlateau.html
     """
     if cfg.get("lr_scheduler", "plateau") == "none":
@@ -105,6 +104,9 @@ def train_one_epoch(model, loader, criterion, optimizer, device, grad_clip, scal
     for x, y in tqdm(loader, desc="train", leave=False):
         x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
         optimizer.zero_grad(set_to_none=True)
+        # On CUDA, autocast selects the precision for each operation. GradScaler
+        # scales the loss for backpropagation and unscales gradients before clipping.
+        # PyTorch example: https://docs.pytorch.org/docs/stable/notes/amp_examples.html
         with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=use_amp):
             logits = model(x)
             loss = criterion(logits, y)
