@@ -1,0 +1,36 @@
+% AI-assisted review draft. Student revision and course-policy review required.
+Let's have a look at a system that relies on a well-known set of data, the German Traffic Sign Recognition Benchmark (GTSRB) \citep{a_gtsrb}. This dataset is for a problem of 43 classes, meaning it's trying to classify 43 different traffic signs. In addition, another set of images, collected from a different country, called BelgiumTSC \citep{a_belgium}, is also tested with the system. This additional test set examines performance on a selected set of corresponding signs. Belgian images are not used for training or validation.
+
+\subsection{Sources and verified sample counts}
+German Traffic Sign Recognition Benchmark (GTSRB) has a large number of images (39,209 training and 12,630 testing images). The training set was split into two, with 31,379 images being used for training and 7,830 images being used as a validation set. This was done in a special manner, with a "seed" of 42, which is a means of making it a random split the same way every time. The GTSRB dataset consists of three sets where each set contains 43 classes of signs. If you look at Table~\ref{tab:data-partitions}, you can see which partitions are loaded by the data pipeline - the details of how this was done are explained in Section~\ref{sec:data-preprocessing}.
+
+\begin{table}[H]\centering\small
+\caption{Dataset partitions used in the project.}
+\label{tab:data-partitions}
+\begin{tabular}{p{0.36\linewidth}lll}\toprule
+Partition & Images & Classes & Purpose\\\midrule
+GTSRB training & 31,379 & 43 & Parameter learning\\
+GTSRB validation & 7,830 & 43 & Model selection\\
+GTSRB official test & 12,630 & 43 & Reported test evaluation\\
+BelgiumTSC mapped test & 952 & 20 observed & External evaluation\\
+\bottomrule\end{tabular}\end{table}
+What's interesting is that the official training partition has a wide range of images, from as few as 210 to as many as 2,250. But it's not just the quantity of images - the signage themselves will be of diverse dimensions and taken in a variety of lighting conditions, which can impact how clearly they are seen. Just knowing the total number of images in a dataset isn't enough, as Figure~\ref{fig:class-distribution} shows.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{figures/class_distributions.png}
+\caption{GTSRB official training counts and the mapped BelgiumTSC test counts. Belgian IDs 11 and 36 are included in the mapping but have no test images. Counts come from the project CSV audit.}
+\label{fig:class-distribution}
+\end{figure}
+\subsection{External test subset and label correspondence}
+The BelgiumTSC Testing archive is a collection of 2,520 images, divided into 53 categories. If you check the CSV files, you will see there are 2,534 rows - the additional 14 are repeated filename entries in the annotation CSVs, not missing images. More concretely, class 35 contains 8 repeated filename entries and class 38 contains 6 repeated filename entries. All of these numbers are from the actual files, not advertised dataset size. There are 22 matches between the Belgian and GTSRB mapping tables. In the test partition, there are 20 matches and 952 unique images. However, some categories don't have any test images - for example, A33 (traffic signals) and D3b (straight or right). However, C23 has three images and is an approximate pictogram match to GTSRB class 16, which is for prohibiting goods vehicles. However, there is one caveat: it is not equal to the German 3.5 tonne limit. Thus, not all 62 Belgian traffic rules or classes are represented.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{figures/gtsrb_examples.png}
+\caption{Six original GTSRB training examples before project preprocessing; these are illustrative, not a random performance sample.}
+\label{fig:gtsrb-examples}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{figures/belgium_examples.png}
+\caption{Six original examples from the Belgian mapped subset. BE denotes the Belgian class; the C23 match is approximate.}
+\label{fig:belgium-examples}
+\end{figure}
