@@ -123,13 +123,19 @@ def main():
         overrides = {k: v for k, v in vars(args).items()
                      if k not in ("image", "weights", "gradcam", "download", "train",
                                   "evaluate", "config")}
-        train(load_config(args.config, overrides))
+        try:
+            train(load_config(args.config, overrides))
+        except FileNotFoundError as exc:
+            parser.exit(1, f"{exc}\n")
     elif args.evaluate:
         evaluation_args = ["--weights", weights]
         if any(arg == "--config" or arg.startswith("--config=") for arg in sys.argv[1:]):
             evaluation_args += ["--config", args.config]
         from src.evaluate import main as evaluate_main
-        evaluate_main(evaluation_args)
+        try:
+            evaluate_main(evaluation_args)
+        except FileNotFoundError as exc:
+            parser.exit(1, f"{exc}\n")
     elif args.image:
         results, cam = predict(args.image, weights, gradcam=args.gradcam)
         for name, p in results:

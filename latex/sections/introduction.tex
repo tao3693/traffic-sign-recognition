@@ -12,6 +12,17 @@ when the location is known, a sign can be difficult to read. The German
 60 and 80\,km/h signs share a red border and the same final digit. Glare
 over the first digit can obscure the only difference between them.
 
+%开始修改第一段
+In a driver-assistance system, there is traffic sign recognition. It includes two
+steps: locating each sign in a road scene, and identifying its meaning \citep{mathias2013traffic}.
+Misreading a speed limit or hazard sign can lead to unsafe speed control or missed warnings, which can
+be deadly dangerous. Our study focuses on the classification step. Though the location of the sign in the frame is 
+known, it is still difficult to read it precisely.
+For instance, the German 60 and 80,km/h signs share a red border and the same final digit.
+The only difference will lost when a radiance glares over the first digit.
+%第一段修改完成
+
+
 The German Traffic Sign Recognition Benchmark (GTSRB) contains 43 classes
 and multiple views of each sign \citep{stallkamp2012man}. In the official
 training set, class counts range from 210 to 2,250 images.
@@ -52,11 +63,13 @@ and testing. Our experiments address three objectives.
     \item Compare the course CNN with a deeper VGG-style CNN, then assess the effects
     of the classifier head, regularization, and fine-tuning on validation
     accuracy and loss.
-    \item Compare plain and residual networks at 14, 20, 32, and 50 layers.
-    Test the input stem, learning-rate schedule, and gradient clipping in
-    separate experiments.
+    \item Scale residual networks across 14, 20, 32, and 50 layers and
+    compare them against plain networks without shortcuts. Test the input
+    stem, learning-rate schedule, and gradient clipping in separate
+    experiments.
     \item Compare the selected models on the official GTSRB test set and
-    the mapped subset of BelgiumTSC. Examine errors by class and use
+    the mapped subset of BelgiumTSC alongside multi-seed stability checks
+    and same-device inference timing. Examine errors by class and use
     gradient-weighted class activation mapping (Grad-CAM)
     \citep{selvaraju2017grad} to inspect individual predictions.
 \end{enumerate}

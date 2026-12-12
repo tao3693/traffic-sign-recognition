@@ -1,0 +1,25 @@
+% Review material; student review and course-policy compliance remain required.
+\documentclass{xmum_asg}
+\usepackage{amssymb}
+\hypersetup{pdftitle={Dataset and Data Preprocessing},pdfauthor={AI-assisted review material}}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\hypersetup{pageanchor=false}
+\pagestyle{empty}
+\tableofcontents
+\thispagestyle{empty}
+\clearpage
+\pagestyle{fancy}
+\fancyfoot[C]{Page \thepage\ of \pageref{LastMainPage}}
+\setcounter{page}{1}
+\hypersetup{pageanchor=true}
+\section{Data set}
+\input{dataset.tex}
+\clearpage
+\section{Data preprocessing}
+\label{sec:data-preprocessing}
+\input{preprocessing.tex}
+\clearpage
+\bibliography{references}
+\label{LastMainPage}
+\end{document}

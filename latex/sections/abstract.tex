@@ -1,26 +1,56 @@
 % Section 1: Abstract (Member E)
 
-Traffic signs vary in appearance across countries, even when they convey
-the same message. This study tests whether the more accurate of two compact
-classifiers on German signs also performs better on Belgian signs. A custom
+% Traffic signs vary in appearance across countries, even when they convey
+% the same message. This study tests whether the more accurate of two compact
+% classifiers on German signs also performs better on Belgian signs. A custom
+% convolutional neural network (CNN, 1.48M parameters, refined with
+% low-learning-rate fine-tuning) and a 32-layer residual network
+% (\texttt{MyResNet-32}, 1.86M parameters) were trained from scratch on
+% $48\times48$ ROI-cropped images from the 43-class German Traffic Sign
+% Recognition Benchmark (GTSRB). Splitting the 39,209 official training
+% images by recording track reserved 7,830 images for validation so that
+% views of the same physical sign stayed together.
+
+%下面是修改第一段
+The appearance of the traffic signs in different countries vary, even they
+delivery the same meaning. Our study aims to test whether the more accurate 
+of two compact classifiers on German signs also performs better on Belgian signs. 
+We started from scratch of a custom
 convolutional neural network (CNN, 1.48M parameters, refined with
 low-learning-rate fine-tuning) and a 32-layer residual network
-(\texttt{MyResNet-32}, 1.86M parameters) were trained from scratch on
-$48\times48$ ROI-cropped images from the 43-class German Traffic Sign
-Recognition Benchmark (GTSRB). Splitting the 39,209 official training
-images by recording track reserved 7,830 images for validation so that
-views of the same physical sign stayed together.
+(\texttt{MyResNet-32}, 1.86M parameters) on $48\times48$ ROI-cropped images from the 43-class German Traffic Sign
+Recognition Benchmark (GTSRB). We splitted 39,209 official training
+images by recording track reserved 7,830 images for validation, so that
+views of the same physical sign can stay together.
+%第一段修改完成
 
-On the 12,630 official GTSRB test images, the fine-tuned CNN achieved
-99.33\% accuracy (0.9912 macro-F1) and \texttt{MyResNet-32} achieved
-99.11\% (0.9872 macro-F1). The ranking reversed when both models were
-applied without further training to 952 images from 20 mapped categories of
-the Belgian Traffic Sign Classification (BelgiumTSC) dataset. The CNN
-classified 839 images correctly (88.13\%) and \texttt{MyResNet-32}
-classified 880 (92.44\%). On the 90 images of children crossing signs, the
-CNN made 62 correct predictions and \texttt{MyResNet-32} made 84,
-accounting for more than half of the residual network's net advantage of 41
-correct predictions on the Belgian subset. These results indicate that
-in-domain accuracy alone does not predict cross-country robustness: the
-custom CNN edges ahead on German signs, whereas the deeper residual network
-transfers more reliably across national sign designs.
+% On the 12,630 official GTSRB test images, the fine-tuned CNN achieved
+% 99.33\% accuracy (0.9912 macro-F1) and \texttt{MyResNet-32} achieved
+% 99.11\% (0.9872 macro-F1). The ranking reversed when both models were
+% applied without further training to 952 images from 20 mapped categories of
+% the Belgian Traffic Sign Classification (BelgiumTSC) dataset. The CNN
+% classified 839 images correctly (88.13\%) and \texttt{MyResNet-32}
+% classified 880 (92.44\%). On the 90 images of children crossing signs, the
+% CNN made 62 correct predictions and \texttt{MyResNet-32} made 84,
+% accounting for more than half of the residual network's net advantage of 41
+% correct predictions on the Belgian subset. However, retraining both models
+% with two additional random seeds narrowed the Belgian gap to 2 and 15
+% images and showed seed-to-seed variation larger than the 0.22-point German
+% difference, so neither model can be declared more accurate overall. In
+% same-device GPU timing, the custom CNN ran roughly five times faster
+% (0.035--0.036 versus 0.188\,ms/image), making it the more practical choice
+% when inference efficiency is prioritized.
+
+%下面是修改第二段
+On 12,630 official GTSRB test images, the refined CNN has an accuracy which is 
+99.33\% (0.9912 macro-F1) and \texttt{MyResNet-32} achieved
+99.11\% (0.9872 macro-F1). However, their performance 
+ranking reversed when they were applied without further training to 952 images from 
+20 mapped categories of the Belgian Traffic Sign Classification (BelgiumTSC) dataset. The CNN classified 839 images correctly (88.13\%) and \texttt{MyResNet-32} classified 880 (92.44
+\%). The CNN made 62 correct predictions and MyResNet - 32 successfully predicted 84 pictures when predicting among the 
+set of 90 children crossing signs. This accounted for more than half of the residual network's net advantage of 41 correct predictions on the Belgian subset.
+However, retraining both models with two additional random seeds narrowed the Belgian gap to 2 and 15 images and showed seed-to-seed variation larger than the 0.22-point German difference, so neither model can be declared more accurate overall.
+And in the same-device GPU timing, the custom CNN ran roughly five times faster (0.035--0.036 versus 0.188,ms/image), 
+and this makes it the more practical choice, when we prioritized inference efficiency .
+%第二段修改完成
+

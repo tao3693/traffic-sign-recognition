@@ -35,8 +35,11 @@ Models were selected on the validation split only. The official GTSRB test set (
 
 | Model | Experiment | Params | Test acc. | Top-3 acc. | Macro-F1 | BelgiumTSC acc. | ms / image |
 |---|---|---|---|---|---|---|---|
-| CNN (fine-tuned) | `cnn_img48_adam_lr0.0001_bs64_flatten_ft_B_finetune_1209-0158` | 1,478,411 | 99.33% | 99.88% | 0.9912 | 88.13% | 0.076 |
-| ResNet-32 | `myresnet_img48_adam_lr0.001_bs64_w32-64-128_b5-5-5_res32_1207-1110` | 1,864,779 | 99.11% | 99.78% | 0.9872 | 92.44% | 0.797 |
+| CNN (fine-tuned) | `cnn_img48_adam_lr0.0001_bs64_flatten_ft_B_finetune_1209-0158` | 1,478,411 | 99.33% | 99.88% | 0.9912 | 88.13% | 0.035–0.036 |
+| ResNet-32 | `myresnet_img48_adam_lr0.001_bs64_w32-64-128_b5-5-5_res32_1207-1110` | 1,864,779 | 99.11% | 99.78% | 0.9872 | 92.44% | 0.188 |
+
+Inference times use three measurements on the same machine and batch size, recorded in
+`results/seed_reruns/timing/timing_run1.txt` through `timing_run3.txt`.
 
 Full reports: `results/<experiment>_test_report.txt`, `results/<experiment>_belgium_report.txt`; all CNN tuning runs: `results/cnn_tuning_summary.csv`.
 
@@ -47,8 +50,15 @@ including [best_myresnet.pt](https://drive.google.com/file/d/1iwGMVmm6SIyMcMfSeO
 The folder's README_WEIGHTS.txt identifies this file as the recorded final
 ResNet-32 run shown above (Stage 4c). File presence and the owner's description
 have been checked; the checkpoint itself has not been re-evaluated here.
-**CNN weights:** a download link for the named final CNN is still required;
-the provided folder contains ResNet checkpoints, not best_cnn.pt.
+**CNN weights:** [download best_cnn.pt from SharePoint](https://xmueducn-my.sharepoint.com/:u:/g/personal/dsc2409033_xmu_edu_my/IQA6cjFP62KnQZ3aURbn-bXXAWGH83EYRiDdnyDhLTXW2s4?e=kb58vR).
+Save the downloaded file as `weights/best_cnn.pt`. Its stored experiment is
+`cnn_img48_adam_lr0.0001_bs64_flatten_ft_B_finetune_1209-0158` (seed 42,
+Flatten head, 48 x 48 RGB, legacy GTSRB normalization), matching the final CNN above.
+The file is 5,935,537 bytes; SHA-256:
+`2a5db6843dda55b679640d0b8eb4ab948e9983ebbad1116cab657a7edce749e4`.
+Its state dictionary loads completely and produces 43 finite output scores.
+CPU evaluation reproduced the recorded accuracies: 12,545 / 12,630 correct
+on GTSRB (99.33%) and 839 / 952 on BelgiumTSC (88.13%).
 Confirm that the marker can download both models before submission. The connected
 account can read the ResNet folder; anonymous access has not been established.
 
@@ -56,7 +66,7 @@ account can read the ResNet folder; anonymous access has not been established.
 
 ## Quick start
 
-Requirements: Python 3.9+, a GPU is optional (training on CPU works but is slower).
+Requirements: Python 3.11, a GPU is optional (training on CPU works but is slower).
 
 ```bash
 pip install -r requirements.txt
@@ -109,7 +119,7 @@ python main.py --web                      # then open http://127.0.0.1:8765
 python main.py --web --port 9000 --no_eval
 ```
 
-A presenter-friendly page (`demo/`) that feeds one sign to **the two selected final models side by side**: `weights/best_cnn.pt` (Role B, the fine-tuned CNN, B6) and `weights/best_myresnet.pt` (Role D, MyResNet-32 with LR decay, D4). Each model shows its prediction, confidence and right/wrong mark, its other four candidates and Grad-CAM layer by layer; when a model gets the sign wrong, a switch shows the maps for the true class instead. Images come from the GTSRB test set, the BelgiumTSC set (zero-shot), or an uploaded photo cropped in the browser. English by default, with a 中文 switch.
+A presenter-friendly page (`demo/`) that feeds one sign to **the two selected final models side by side**: `weights/best_cnn.pt` (Role B, the fine-tuned CNN, B6) and `weights/best_myresnet.pt` (Role C, Stage 4c MyResNet-32 with LR decay and gradient clipping, `res32`, C4c). Each model shows its prediction, confidence and right/wrong mark, its other four candidates and Grad-CAM layer by layer; when a model gets the sign wrong, a switch shows the maps for the true class instead. Images come from the GTSRB test set, the BelgiumTSC set (zero-shot), or an uploaded photo cropped in the browser. English by default, with a 中文 switch.
 
 - Nothing is mocked: the server loads exactly the checkpoints training selected as best (`best_cnn.pt`, `best_myresnet.pt`); if one is missing, its panel is left out. On start-up it scores both on the full GTSRB test set and BelgiumTSC in the background (a few seconds; images cached under `demo/.cache/`); `--no_eval` skips this.
 - Data folders are found under `data/` or `../data/` (`--data_dir`, `--belgium_dir`, `--weights_dir` override them). No extra packages: Python standard library + the project's own `torch`/`Pillow`.
