@@ -22,6 +22,10 @@ def get_gradcam_layer(model, cfg: dict = None):
     """Layer whose activations / gradients Grad-CAM uses.
 
     Every model exposes a `gradcam_layer` property: the output of its last convolutional
-    stage, before global pooling (12x12 for a 48x48 input in all models).
+    stage, before the final pooling. For a 48x48 input this is 12x12 in the improved CNN and
+    in MyResNet, 8x8 in the Week 8 baseline CNN, and 3x3 (3 stages) or 2x2 (4 stages) in MyResNet with
+    imagenet_stem=True.
+    `cfg` is not used; it is kept so that older calls still work.
+    Grad-CAM method: https://arxiv.org/abs/1610.02391
     """
     return model.gradcam_layer

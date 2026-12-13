@@ -9,6 +9,10 @@ Usage:
            [--out report/figures/my_comparison.png] [--title "Learning rate"]
 EXP can be a full experiment name or a pattern with *, matched against
 results/<experiment>_history.csv, e.g.  "cnn_*_B_lr0.01_*".
+
+References:
+    History files matched with glob: https://docs.python.org/3/library/glob.html
+    Line plots: https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.plot.html
 """
 import argparse
 import csv

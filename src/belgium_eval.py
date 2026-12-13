@@ -68,7 +68,12 @@ EXPECTED_OBSERVED_MAPPED_CLASSES = 20
 
 
 def ensure_belgium_data(root: str = "data/BelgiumTSC") -> str:
-    """Download and extract BelgiumTSC_Testing.zip if `Testing/` is not present."""
+    """Download and extract BelgiumTSC_Testing.zip if `Testing/` is not present.
+
+    Same safe-extraction steps (CRC check, no paths outside the folder) as
+    download_data.download_and_extract; see
+    https://docs.python.org/3/library/zipfile.html#zipfile.ZipFile.extractall
+    """
     test_dir = os.path.join(root, "Testing")
     if all(os.path.isdir(os.path.join(test_dir, f"{i:05d}")) for i in range(62)):
         return test_dir
@@ -77,7 +82,13 @@ def ensure_belgium_data(root: str = "data/BelgiumTSC") -> str:
     if not os.path.exists(zip_path):
         print(f"Downloading {BELGIUM_TEST_URL} -> {zip_path} ...")
         partial = zip_path + ".part"
-        urllib.request.urlretrieve(BELGIUM_TEST_URL, partial)
+        try:
+            urllib.request.urlretrieve(BELGIUM_TEST_URL, partial)
+        except OSError as exc:              # no internet, server down, timeout, ...
+            if os.path.exists(partial):
+                os.remove(partial)
+            raise SystemExit(f"Download failed ({exc}).\nDownload {BELGIUM_TEST_URL} manually "
+                             f"and save it as {zip_path}, then run the same command again.")
         os.replace(partial, zip_path)
     print(f"Extracting {zip_path} ...")
     with zipfile.ZipFile(zip_path, "r") as zf:
@@ -260,6 +271,9 @@ def main():
     parser.add_argument("--audit_only", action="store_true",
                         help="verify official archive counts without loading a model")
     args = parser.parse_args()
+    if not args.audit_only and not os.path.exists(args.weights):
+        # check before the download, so a missing file is reported straight away
+        parser.exit(1, f"Weights not found: {args.weights}. Train first or download them (see README).\n")
     testing_dir = ensure_belgium_data(args.belgium_root)
     audit = audit_belgium_data(testing_dir)
     print("[BelgiumTSC audit] " + ", ".join(f"{k}={v}" for k, v in audit.items()))

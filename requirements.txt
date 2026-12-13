@@ -1,6 +1,5 @@
-# Tested with Python 3.9-3.13. Every training run also logs the python / torch versions
-# and the device to results/experiments.csv. For the report, record the exact versions:
-#   pip freeze > results/environment.txt
+# Python 3.11-3.13 (the final models were trained with Python 3.12 and 3.13).
+# Every training run logs its python / torch versions and device in results/runs/*.json.
 torch>=2.3,<3
 torchvision>=0.18
 numpy<3

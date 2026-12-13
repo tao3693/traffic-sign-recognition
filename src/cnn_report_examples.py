@@ -2,6 +2,10 @@
 
 Run from the project folder: python -m src.cnn_report_examples
 The fixed filenames identify images in the official test archive.
+
+References:
+    Prediction without gradients: https://pytorch.org/docs/stable/generated/torch.inference_mode.html
+    Frames around images: https://matplotlib.org/stable/api/_as_gen/matplotlib.patches.Rectangle.html
 """
 import argparse
 from pathlib import Path
@@ -123,7 +127,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--weights", type=Path, default=Path("weights/best_cnn.pt"))
     parser.add_argument("--data-dir", type=Path, default=Path("data/GTSRB"))
-    parser.add_argument("--output", type=Path, default=Path("latex/figure/cnn"))
+    parser.add_argument("--output", type=Path, default=Path("report/figures/cnn"))
     args = parser.parse_args()
     model, cfg = load_checkpoint(args.weights, torch.device("cpu"))
     if cfg["experiment"] != FINAL_RUN:

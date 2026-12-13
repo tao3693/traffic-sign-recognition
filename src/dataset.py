@@ -164,7 +164,7 @@ def build_transforms(img_size: int, train: bool, augment: bool = True, normalize
 
 
 def make_balanced_sampler(labels: List[int], generator=None) -> WeightedRandomSampler:
-    """Sampling with probability proportional to 1 / class frequency."""
+    """Sampling with probability proportional to 1 / class frequency (task 3 "sampling")."""
     # https://docs.pytorch.org/docs/stable/data.html#torch.utils.data.WeightedRandomSampler
     counts = Counter(labels)
     weights = torch.tensor([1.0 / counts[y] for y in labels], dtype=torch.double)

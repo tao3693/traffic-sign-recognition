@@ -11,6 +11,10 @@ The tables used in the report are generated from them (and are git-ignored):
 
 Usage (e.g. after `git pull`, to include everybody's runs):
     python -m src.summary
+
+References:
+    Result files: https://docs.python.org/3/library/json.html
+    Tables written with csv.DictWriter: https://docs.python.org/3/library/csv.html
 """
 import argparse
 import csv

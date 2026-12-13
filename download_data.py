@@ -11,6 +11,10 @@ Result:
     data/GTSRB/Final_Training/Images/00000 ... 00042   (images + GT-xxxxx.csv)
     data/GTSRB/Final_Test/Images                     (test images)
     data/GTSRB/GT-final_test.csv                     (test labels)
+
+References:
+    Download with progress callback: https://docs.python.org/3/library/urllib.request.html#urllib.request.urlretrieve
+    Safe extraction (see the extractall warning): https://docs.python.org/3/library/zipfile.html#zipfile.ZipFile.extractall
 """
 import os
 import sys
@@ -48,16 +52,28 @@ def download_and_extract(name: str, extract_to: str) -> None:
     if not os.path.exists(zip_path):
         print(f"Downloading {name} ...")
         partial = zip_path + ".part"
-        urllib.request.urlretrieve(BASE_URL + name, partial, _progress)
+        try:
+            urllib.request.urlretrieve(BASE_URL + name, partial, _progress)
+        except OSError as exc:              # no internet, server down, timeout, ...
+            if os.path.exists(partial):
+                os.remove(partial)
+            sys.exit(f"\nDownload of {name} failed ({exc}).\n"
+                     f"Download it manually from {BASE_URL}{name}\n"
+                     f"and put it in the data/ folder, then run the same command again.")
         os.replace(partial, zip_path)
         print()
     else:
         print(f"{name} already downloaded, skipping.")
     print(f"Extracting {name} -> {extract_to}")
-    with zipfile.ZipFile(zip_path) as zf:
+    try:
+        zf = zipfile.ZipFile(zip_path)
         bad_member = zf.testzip()
-        if bad_member:
-            raise zipfile.BadZipFile(f"CRC check failed for {bad_member}")
+    except zipfile.BadZipFile:
+        bad_member = name
+    if bad_member:
+        sys.exit(f"{zip_path} is damaged (problem in {bad_member}). "
+                 f"Delete it and run the same command again.")
+    with zf:
         root_real = os.path.realpath(extract_to)
         for member in zf.infolist():
             target = os.path.realpath(os.path.join(extract_to, member.filename))

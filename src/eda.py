@@ -11,6 +11,10 @@ Outputs (report/figures/):
     samples.png              one example image per class
     image_sizes.png          distribution of original image sizes
     + statistics printed to the console
+
+References:
+    GTSRB: https://sid.erda.dk/public/archives/daaeac0d7ce1152aea9b61d9f1e19370/published-archive.html
+    Class counts with collections.Counter: https://docs.python.org/3/library/collections.html#collections.Counter
 """
 import argparse
 import os

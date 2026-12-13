@@ -14,6 +14,10 @@ Usage:
     python -m src.cnn_layers                              # Week 8 baseline and improved CNN
     python -m src.cnn_layers --weights weights/<experiment>.pt
 Output: printed tables + report/tables/cnn_layers_<name>.md
+
+References:
+    Layer outputs captured with forward hooks:
+      https://pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module.register_forward_hook
 """
 import argparse
 import os

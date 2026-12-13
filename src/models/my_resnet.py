@@ -1,5 +1,5 @@
 """
-Our own ResNet implementation for 48x48 traffic-sign images (Role D).
+Our own ResNet implementation for 48x48 traffic-sign images.
 
 References:
     1. K. He, X. Zhang, S. Ren, and J. Sun, "Deep Residual Learning for Image Recognition",

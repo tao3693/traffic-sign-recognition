@@ -6,8 +6,9 @@ Reference: R. R. Selvaraju et al., "Grad-CAM: Visual Explanations from Deep Netw
 via Gradient-based Localization", ICCV 2017. https://arxiv.org/abs/1610.02391
 (Implementation written for this project.)
 
-Target layer (see src/models/__init__.py::get_gradcam_layer): the last feature map before
-global average pooling, 12x12 for a 48x48 input in both the CNN and MyResNet.
+Target layer (see src/models/__init__.py::get_gradcam_layer): the last activation of the last
+convolutional stage, 12x12 for a 48x48 input in both the CNN and MyResNet (the CNN's last
+block then max-pools it to 6x6; MyResNet applies global average pooling).
 
 Usage:
     python -m src.gradcam --weights weights/best_cnn.pt --image path/to/sign.png

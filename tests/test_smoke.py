@@ -2,6 +2,11 @@
 Smoke tests: run with `pytest -q` (no dataset or GPU needed, ~30 s on CPU).
 A tiny fake GTSRB folder is generated so the whole pipeline (train -> evaluate ->
 Grad-CAM -> predict) is exercised end to end.
+
+References:
+    pytest temporary folders and monkeypatch:
+      https://docs.pytest.org/en/stable/how-to/tmp_path.html
+      https://docs.pytest.org/en/stable/how-to/monkeypatch.html
 """
 import csv
 import os
@@ -30,12 +35,9 @@ def _cfg(**kw):
 
 
 # ------------------------------------------------------------------ models
-def _myresnet_or_skip(**kw):
-    """Build MyResNet; skip the test while src/models/my_resnet.py is still a skeleton."""
-    try:
-        return build_model(_cfg(model="myresnet", **kw))
-    except NotImplementedError:
-        pytest.skip("MyResNet not implemented yet (src/models/my_resnet.py)")
+def _myresnet(**kw):
+    """Build MyResNet with the test config plus the given overrides."""
+    return build_model(_cfg(model="myresnet", **kw))
 
 
 def _check_forward_and_gradcam(net, cfg, size=48, cam=12):
@@ -56,14 +58,14 @@ def test_cnn_forward_and_gradcam():
 
 @pytest.mark.parametrize("residual", [True, False])
 def test_myresnet_forward_and_gradcam(residual):
-    net = _myresnet_or_skip(residual=residual)
+    net = _myresnet(residual=residual)
     _check_forward_and_gradcam(net, _cfg(model="myresnet", residual=residual))
 
 
 def test_myresnet_deeper_has_more_parameters():
     """resnet_blocks really changes the depth of the network."""
-    deep = _myresnet_or_skip(resnet_blocks=[3, 3, 3])
-    shallow = _myresnet_or_skip(resnet_blocks=[2, 2, 2])
+    deep = _myresnet(resnet_blocks=[3, 3, 3])
+    shallow = _myresnet(resnet_blocks=[2, 2, 2])
     count = lambda m: sum(p.numel() for p in m.parameters())
     assert count(deep) > count(shallow)
 
@@ -71,13 +73,8 @@ def test_myresnet_deeper_has_more_parameters():
 def test_myresnet_matches_torchvision_resnet18_parameter_count():
     """Correctness check for the report: ResNet18 configuration -> 11,689,512 parameters."""
     from src.models import my_resnet
-    try:
-        net = my_resnet.MyResNet(1000, widths=(64, 128, 256, 512), blocks=(2, 2, 2, 2),
-                                 imagenet_stem=True)
-    except NotImplementedError:
-        pytest.skip("MyResNet not implemented yet")
-    except TypeError:
-        pytest.skip("MyResNet has no imagenet_stem option")
+    net = my_resnet.MyResNet(1000, widths=(64, 128, 256, 512), blocks=(2, 2, 2, 2),
+                             imagenet_stem=True)
     assert sum(p.numel() for p in net.parameters()) == 11_689_512
 
 

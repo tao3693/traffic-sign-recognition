@@ -60,8 +60,16 @@ def predict(image_path: str, weights: str, topk: int = 3, gradcam: bool = False)
 
 
 def launch_gui(weights: str):
-    import tkinter as tk
-    from tkinter import filedialog, messagebox
+    # GUI built with tkinter and Pillow's ImageTk, following the official docs:
+    #   https://docs.python.org/3/library/tkinter.html
+    #   https://docs.python.org/3/library/dialog.html (filedialog)
+    #   https://pillow.readthedocs.io/en/stable/reference/ImageTk.html
+    try:
+        import tkinter as tk
+        from tkinter import filedialog, messagebox
+    except ImportError:                    # some Python builds come without tkinter
+        sys.exit("The GUI needs tkinter, which this Python does not have.\n"
+                 "Use  python main.py --image <file>  or  python main.py --web  instead.")
 
     from PIL import Image, ImageTk
 
@@ -137,6 +145,8 @@ def main():
         except FileNotFoundError as exc:
             parser.exit(1, f"{exc}\n")
     elif args.image:
+        if not os.path.isfile(args.image):
+            parser.exit(1, f"Image not found: {args.image}\n")
         results, cam = predict(args.image, weights, gradcam=args.gradcam)
         for name, p in results:
             print(f"{name:45s} {p:6.1%}")

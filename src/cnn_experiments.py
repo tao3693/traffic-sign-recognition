@@ -24,6 +24,11 @@ Runs that already exist in results/runs/ are skipped (use --force to run them ag
 For fine-tuning, we selected the CNN with the highest validation accuracy among the planned
 seed-42 runs using standard cross-entropy. We kept the fine-tuned checkpoint when its
 validation accuracy improved.
+
+References:
+    Each run is started as a separate process: https://docs.python.org/3/library/subprocess.html
+    Run files are found with glob: https://docs.python.org/3/library/glob.html
+    Summary table written with csv.DictWriter: https://docs.python.org/3/library/csv.html
 """
 import argparse
 import csv

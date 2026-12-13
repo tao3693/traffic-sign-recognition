@@ -26,6 +26,8 @@ import sys
 import threading
 import time
 from collections import OrderedDict
+# Web server from the Python standard library:
+#   https://docs.python.org/3/library/http.server.html
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
@@ -51,8 +53,8 @@ TOPK = 5
 CONF_EDGES = [0.0, 0.5, 0.8, 0.95, 0.99, 1.0]
 
 # --------------------------------------------------------------------------- final models
-# The demo runs the two checkpoints training selected as final: weights/best_cnn.pt (Role B)
-# and weights/best_myresnet.pt (Role D). What each one is comes from the tag src/train.py
+# The demo runs the two checkpoints training selected as final: weights/best_cnn.pt
+# and weights/best_myresnet.pt. What each one is comes from the tag src/train.py
 # puts in its experiment name; an unknown tag falls back to the experiment name itself.
 FINALS = [("cnn", "best_cnn.pt"), ("resnet", "best_myresnet.pt")]
 FAMILY_LABEL = {"cnn": ("Final CNN", "最终 CNN"), "resnet": ("Final ResNet", "最终 ResNet")}
@@ -200,7 +202,9 @@ class Engine:
             info["belgium_code"] = self.belgium_codes.get(folder)
         return info
 
-    # ---- preprocessing (identical to src.dataset.build_transforms(train=False))
+    # ---- preprocessing: same steps as src.dataset.build_transforms(train=False)
+    # (resize + gtsrb normalisation), written out here so whole test sets can be cached once
+    # as tensors. This assumes both final checkpoints use 48x48 inputs and normalize=gtsrb.
     def to_tensor(self, img: Image.Image):
         mean, std = NORM_STATS["gtsrb"]
         small = img.resize((self.img_size, self.img_size), Image.BILINEAR)
@@ -224,6 +228,9 @@ class Engine:
             (n, m) for n, m in entry["layers"] if n in layer_names]
         acts, grads, handles = {}, {}, []
 
+        # Activations and gradients are captured with PyTorch hooks:
+        #   https://pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module.register_forward_hook
+        #   https://pytorch.org/docs/stable/generated/torch.Tensor.register_hook.html
         def make_hook(name):
             def hook(_m, _i, out):
                 acts[name] = out
@@ -250,6 +257,8 @@ class Engine:
         finally:
             for h in handles:
                 h.remove()
+        # Grad-CAM, same formula as src/gradcam.py (https://arxiv.org/abs/1610.02391), done here
+        # for several layers after one backward pass
         cams = []
         for name, _ in layers:
             a, g = acts[name].detach().float(), grads[name].detach().float()
@@ -315,7 +324,7 @@ class Engine:
     def _evaluate(self, data, key):
         mean, std = self._norm()
         self.labels[key] = data["y"]
-        for code, entry in self.models.items():
+        for entry in self.models.values():
             preds, confs, top5, seconds = [], [], [], 0.0
             for start in range(0, len(data["x"]), 512):
                 xb = data["x"][start:start + 512].to(self.device).float() / 255.0

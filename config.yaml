@@ -5,6 +5,8 @@
 
 seed: 42
 deterministic: true           # cuDNN deterministic mode (reproducible, slightly slower)
+                              # The recorded final runs used deterministic=false
+                              # (see their config files in results/).
 
 # ---- data ----
 data_dir: data/GTSRB          # created by download_data.py

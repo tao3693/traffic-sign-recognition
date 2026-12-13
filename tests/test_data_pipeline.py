@@ -1,4 +1,11 @@
-"""Focused tests for Role A data preparation and BelgiumTSC evaluation."""
+"""Focused tests for Role A data preparation and BelgiumTSC evaluation.
+
+References:
+    pytest temporary folders, monkeypatch and parametrize:
+      https://docs.pytest.org/en/stable/how-to/tmp_path.html
+      https://docs.pytest.org/en/stable/how-to/monkeypatch.html
+      https://docs.pytest.org/en/stable/how-to/parametrize.html
+"""
 import csv
 
 import numpy as np

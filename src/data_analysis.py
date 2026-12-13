@@ -1,6 +1,11 @@
 """Reproducible Role A evidence; never loads a model or changes existing figures.
 
 Run: python -m src.data_analysis --belgium_dir data/BelgiumTSC/Testing
+
+References:
+    GTSRB: https://sid.erda.dk/public/archives/daaeac0d7ce1152aea9b61d9f1e19370/published-archive.html
+    BelgiumTSC: https://btsd.ethz.ch/shareddata/
+    Class counts with collections.Counter: https://docs.python.org/3/library/collections.html#collections.Counter
 """
 import argparse
 import csv

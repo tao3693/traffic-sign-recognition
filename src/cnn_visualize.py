@@ -53,12 +53,17 @@ def convs_before_first_pool(model: nn.Module) -> int:
     return n
 
 
-def capture_feature_maps(model: nn.Module, x: torch.Tensor) -> dict:
-    """Outputs of the first convolution / activation / pooling for one image x [1, 3, H, W]."""
+def capture_feature_maps(model: nn.Module, x: torch.Tensor) -> tuple:
+    """Outputs of the first convolution / activation / pooling for one image x [1, 3, H, W].
+
+    Returns (feature maps by title, logits).
+    """
     n = convs_before_first_pool(model)
     pool_title = "after max-pooling" if n == 1 else f"after conv {n} + max-pooling"
     layers = dict(zip(("after convolution", "after ReLU", pool_title),
                       first_stage_layers(model)))
+    # Feature maps are captured with forward hooks:
+    #   https://pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module.register_forward_hook
     maps, hooks = {}, []
     try:
         for title, layer in layers.items():

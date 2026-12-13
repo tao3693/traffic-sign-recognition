@@ -24,6 +24,10 @@ BELGIUM_FILES = [
 ]
 WEIGHT_FILES = ["weights/best_cnn.pt", "weights/best_myresnet.pt"]
 
+BATCH_SIZE = 64      # images in the fake batch
+WARMUP_RUNS = 10     # untimed runs first (GPU start-up)
+TIMED_RUNS = 100     # runs that are timed
+
 
 def print_test_results():
     """Print test accuracy, top-3 accuracy, macro-F1 and parameter count of each model."""
@@ -44,15 +48,17 @@ def print_belgium_results():
 
 
 def print_speed():
-    """Time both models in one run: same 64 random images, 10 warm-up runs, 100 timed runs."""
+    """Time both models in one run: same random batch, warm-up runs, then timed runs."""
     device = get_device()
-    x = torch.randn(64, 3, 48, 48).to(device)   # same fake batch for both models
 
     print(f'{"Model":<10}{"ms/image":>10}')
     for path in WEIGHT_FILES:
         model, cfg = load_checkpoint(path, device)
+        torch.manual_seed(0)                     # same fake batch for both models
+        size = cfg["img_size"]
+        x = torch.randn(BATCH_SIZE, 3, size, size).to(device)
         with torch.no_grad():
-            for i in range(10):                  # warm-up, not timed
+            for _ in range(WARMUP_RUNS):         # warm-up, not timed
                 model(x)
             # wait for the GPU to finish before reading the clock
             # https://pytorch.org/docs/stable/generated/torch.cuda.synchronize.html
@@ -60,13 +66,13 @@ def print_speed():
                 torch.cuda.synchronize()
             # https://docs.python.org/3/library/time.html#time.perf_counter
             start = time.perf_counter()
-            for i in range(100):
+            for _ in range(TIMED_RUNS):
                 model(x)
             if device.type == "cuda":
                 torch.cuda.synchronize()
             end = time.perf_counter()
-        total = end - start                      # seconds for 100 x 64 images
-        ms_per_image = total / 6400 * 1000
+        total = end - start                      # seconds for TIMED_RUNS x BATCH_SIZE images
+        ms_per_image = total / (TIMED_RUNS * BATCH_SIZE) * 1000
         print(f'{cfg["model"]:<10}{ms_per_image:>10.3f}')
 
 

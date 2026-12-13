@@ -1,8 +1,13 @@
 """Draw the final CNN's forward path and the two recorded loss histories.
 
 Run from the repository with: python -m src.cnn_report_diagrams
-With the Nature figure audit scripts on PYTHONPATH, --qa-dir DIR also writes
-editable SVGs, PNG previews and the measured panel alignment to DIR.
+Figures are saved as PDF in report/figures/cnn/. --qa-dir DIR also writes editable
+SVGs and PNG previews to DIR.
+
+References:
+    Boxes and arrows: https://matplotlib.org/stable/api/_as_gen/matplotlib.patches.FancyBboxPatch.html
+      and https://matplotlib.org/stable/api/_as_gen/matplotlib.patches.FancyArrowPatch.html
+    Log-scale loss axis: https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.set_yscale.html
 """
 import argparse
 import csv
@@ -19,7 +24,7 @@ from matplotlib.ticker import NullLocator
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
-FIGURES = ROOT / "latex" / "figure" / "cnn"
+FIGURES = ROOT / "report" / "figures" / "cnn"
 BASE = "cnn_img48_adam_lr0.001_bs64_flatten_B_deep_bn_do_1209-0022"
 FINE = "cnn_img48_adam_lr0.0001_bs64_flatten_ft_B_finetune_1209-0158"
 WIDTH = 155 / 25.4  # final width in inches
@@ -162,7 +167,7 @@ def loss_figure():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--qa-dir", type=Path, help="write figure preflight outputs here")
+    parser.add_argument("--qa-dir", type=Path, help="also write SVG and PNG previews here")
     args = parser.parse_args()
     set_style()
     FIGURES.mkdir(parents=True, exist_ok=True)
@@ -170,11 +175,7 @@ def main():
                         ("cnn_two_stage_loss", loss_figure)):
         fig = build()
         if args.qa_dir:
-            from audit_panel_alignment import require_matplotlib_panel_alignment
             args.qa_dir.mkdir(parents=True, exist_ok=True)
-            require_matplotlib_panel_alignment(
-                fig, json_out=args.qa_dir / f"{name}.alignment.json", strict=True,
-            )
             fig.savefig(args.qa_dir / f"{name}.svg")
             fig.savefig(args.qa_dir / f"{name}.png", dpi=300)
         fig.savefig(FIGURES / f"{name}.pdf")

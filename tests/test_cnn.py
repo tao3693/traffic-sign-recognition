@@ -1,4 +1,10 @@
-"""Tests for the CNN models, analysis tools and the experiment runner (Role B)."""
+"""Tests for the CNN models, analysis tools and the experiment runner (Role B).
+
+References:
+    pytest temporary folders and parametrize:
+      https://docs.pytest.org/en/stable/how-to/tmp_path.html
+      https://docs.pytest.org/en/stable/how-to/parametrize.html
+"""
 import csv
 import json
 import os
