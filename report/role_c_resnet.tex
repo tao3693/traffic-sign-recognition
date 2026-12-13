@@ -48,7 +48,7 @@ The MyResNet model uses a 3 x 3 stem and sets the stride to 1. It can keep the i
       \left(I + \frac{\partial F(x)}{\partial x}\right)
     \label{eq:resnet-grad}
 \end{equation}
-Because of the identity term I, now gradients can pass directly back to early layers. This increases the model’s resistance to gradient vanishing problems as its layers increase. Both BasicBlock and MyResNet are implemented in PyTorch (Paszke et al., 2019).
+Because of the identity term I, now gradients can pass directly back to early layers. This increases the model’s resistance to gradient vanishing problems as its layers increase. Both BasicBlock and MyResNet are implemented in PyTorch (Paszke et al., 2019). The relevant code is in \texttt{src/models/my\_resnet.py}. In BasicBlock, the forward pass has two 3 x 3 convolution layers and two BatchNorm2d layers. The shortcut feature is added before the output ReLU. The parameter controlling this is residual. Setting residual = True enables the shortcut and builds MyResNet. Setting residual = False disables the shortcut and builds PlainNet. For the whole process in MyResNet, the stem layer processes the 48 x 48 input first, and then \texttt{\_make\_stage} stacks blocks by the configured widths and block counts. Then for the output, AdaptiveAvgPool2d(1) and a Linear layer are added for all classes to get the prediction.
 
 During the implementation, all convolution layers are trained with no bias. This is because the BatchNorm2d layer already centers each channel and includes a learnable shift parameter $\beta$. Besides, in order to do better Grad-CAM visualization and analysis for the results, the output ReLU layer in each BasicBlock sets \texttt{inplace=False} (Selvaraju et al., 2017). The models in four stages are trained with the Cross-Entropy loss below:
 \[
@@ -57,7 +57,7 @@ During the implementation, all convolution layers are trained with no bias. This
       \log \frac{e^{z_{i,y_i}}}{\sum_{c=1}^{43}e^{z_{i,c}}}
 \]
 \nocite{paszke2019pytorch,selvaraju2017grad,stallkamp2012man}
-All models share the same training setup and ROI cropping and track-based data slicing. WeightedRandomSampler is used to handle class imbalance. For optimization, Adam with weight decay of 0.0001, a batch size of 64, 15 training epochs, early stopping and L2 gradient norm logging are used. The baseline ResNet-18 model in stage 1 has 11.20M parameters. The improved MyResNet model in stage 2 has 0.70M parameters, much fewer than the baseline.
+All models share the same training setup and ROI cropping and track-based data slicing. WeightedRandomSampler is used to handle class imbalance. For optimization, Adam with weight decay of 0.0001, a batch size of 64, 15 training epochs, early stopping and L2 gradient norm logging are used. The baseline ResNet-18 model in stage 1 has 11.20M parameters. The improved MyResNet model in Stage 2 has 0.70M parameters, much fewer than the baseline. A demo is built in demo/server.py. It loads the saved CNN and Stage 4c MyResNet checkpoints and can handle instant image processing and predictions.
 
 % Results and analysis
 \subsection{Results and Analysis on ResNet}
